@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -31,6 +32,7 @@ import com.example.sysfy.data.model.Quiz
 fun HomeScreen(
     viewModel: HomeViewModel,
     onQuizClick: (Long) -> Unit,
+    onAddQuizClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val quizzes by viewModel.quizzes.collectAsState()
@@ -57,6 +59,19 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             HomeTopBar()
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onAddQuizClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add Quiz"
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->

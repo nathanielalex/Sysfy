@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.sysfy.data.repository.QuizRepository
@@ -37,6 +38,10 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     onQuizClick = { quizId ->
                         // Future implementation: Navigate to quiz taking screen
+                    },
+                    onAddQuizClick = {
+                        val intent = Intent(this, AddQuizActivity::class.java)
+                        startActivity(intent)
                     }
                 )
             }
