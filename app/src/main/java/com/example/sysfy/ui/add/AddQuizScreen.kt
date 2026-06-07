@@ -1,5 +1,6 @@
 package com.example.sysfy.ui.add
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -7,12 +8,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.content.ClipData
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,6 +30,10 @@ fun AddQuizScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var jsonContent by rememberSaveable { mutableStateOf("") }
+    var validationResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -53,6 +64,7 @@ fun AddQuizScreen(
                 )
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
@@ -156,7 +168,10 @@ fun AddQuizScreen(
 
                 OutlinedTextField(
                     value = jsonContent,
-                    onValueChange = { jsonContent = it },
+                    onValueChange = {
+                        jsonContent = it
+                        validationResult = null // Reset validation result on content change
+                    },
                     placeholder = {
                         Text(
                             text = "[\n  {\n    \"question\": \"What is Jetpack Compose?\",\n    \"options\": [\n      \"A modern declarative UI toolkit\",\n      \"An XML-based layout system\",\n      \"A database library\"\n    ],\n    \"correctAnswerIndex\": 0\n  }\n]",
@@ -180,33 +195,182 @@ fun AddQuizScreen(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface
                     )
                 )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Copy Prompt Card
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                            shape = MaterialTheme.shapes.medium
+                        )
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "Need help generating JSON?",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Copy our optimized prompt template to paste into your favorite AI assistant to get formatted questions.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    val clipboard = LocalClipboard.current
+                    OutlinedButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                val clipData = ClipData.newPlainText("AI Prompt", "DUMMY_AI_PROMPT")
+                                clipboard.setClipEntry(ClipEntry(clipData))
+                                snackbarHostState.showSnackbar("AI prompt template copied!")
+                            }
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(
+                            text = "Copy AI Prompt",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+            )
 
-            // Action Section
-            Button(
-                onClick = { /* No-op for now as validation & persistence are out of scope */ },
-                shape = MaterialTheme.shapes.large,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
+            // Validation Result Banner
+            validationResult?.let { isValid ->
+                val containerColor = if (isValid) {
+                    MaterialTheme.colorScheme.tertiaryContainer
+                } else {
+                    MaterialTheme.colorScheme.errorContainer
+                }
+
+                val contentColor = if (isValid) {
+                    MaterialTheme.colorScheme.onTertiaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onErrorContainer
+                }
+
+                val outlineColor = if (isValid) {
+                    MaterialTheme.colorScheme.tertiary
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(
+                        containerColor = containerColor
+                    ),
+                    border = BorderStroke(1.dp, outlineColor)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (isValid) Icons.Default.Check else Icons.Default.Warning,
+                            contentDescription = if (isValid) "Success" else "Error",
+                            tint = outlineColor,
+                            modifier = Modifier.size(24.dp)
+                        )
+
+                        Text(
+                            text = if (isValid) {
+                                "Quiz JSON format looks correct."
+                            } else {
+                                "Invalid JSON format. Please check the JSON syntax and try again."
+                            },
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = contentColor
+                        )
+                    }
+                }
+            }
+
+            // Buttons Stack
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Create Quiz",
-                    style = MaterialTheme.typography.labelLarge
-                )
+                OutlinedButton(
+                    onClick = {
+                        validationResult = isValidJson(jsonContent)
+                    },
+                    shape = MaterialTheme.shapes.large,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(
+                        text = "Validate JSON",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
+                Button(
+                    onClick = { /* No-op for now as validation & persistence are out of scope */ },
+                    shape = MaterialTheme.shapes.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Create Quiz",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
         }
+    }
+}
+
+private fun isValidJson(json: String): Boolean {
+    if (json.isBlank()) return false
+    return try {
+        val trimmed = json.trim()
+        if (trimmed.startsWith("[")) {
+            org.json.JSONArray(trimmed)
+        } else {
+            org.json.JSONObject(trimmed)
+        }
+        true
+    } catch (e: Exception) {
+        false
     }
 }
