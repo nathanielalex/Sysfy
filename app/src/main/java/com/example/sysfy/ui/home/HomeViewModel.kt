@@ -22,22 +22,30 @@ class HomeViewModel(private val repository: QuizRepository) : ViewModel() {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    private val _onlyShowUnattempted = MutableStateFlow(false)
+    val onlyShowUnattempted: StateFlow<Boolean> = _onlyShowUnattempted.asStateFlow()
+
     // Page increment amount
     private val pageSize = 10
     // Total mock quizzes available in repository
     private val maxQuizzesCount = 50
 
     /**
-     * Exposes the reactive quiz list flow. Whenever [currentLimit] or [searchQuery]
-     * changes, this switches to request the new page slice from the repository.
+     * Exposes the reactive quiz list flow. Whenever [currentLimit], [searchQuery],
+     * or [onlyShowUnattempted] changes, this switches to request the new page slice
+     * from the repository.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val quizzes: StateFlow<List<Quiz>> = combine(_currentLimit, _searchQuery) { limit, query ->
-        limit to query
+    val quizzes: StateFlow<List<Quiz>> = combine(
+        _currentLimit,
+        _searchQuery,
+        _onlyShowUnattempted
+    ) { limit, query, unattempted ->
+        Triple(limit, query, unattempted)
     }
         .onEach { _isLoading.value = true }
-        .flatMapLatest { (limit, query) ->
-            repository.getQuizzesPage(query, limit)
+        .flatMapLatest { (limit, query, unattempted) ->
+            repository.getQuizzesPage(query, unattempted, limit)
         }
         .onEach { list ->
             _isLoading.value = false
@@ -57,6 +65,16 @@ class HomeViewModel(private val repository: QuizRepository) : ViewModel() {
      */
     fun onSearchQueryChanged(newQuery: String) {
         _searchQuery.value = newQuery
+        _currentLimit.value = 15
+        _hasReachedEnd.value = false
+    }
+
+    /**
+     * Toggles the filter to only show unattempted quizzes, resets the paging limit,
+     * and clears the end of list flag.
+     */
+    fun toggleOnlyShowUnattempted() {
+        _onlyShowUnattempted.value = !_onlyShowUnattempted.value
         _currentLimit.value = 15
         _hasReachedEnd.value = false
     }

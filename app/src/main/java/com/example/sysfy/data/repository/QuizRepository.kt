@@ -80,16 +80,19 @@ class QuizRepository {
 
     /**
      * Simulates fetching a paginated list of quizzes from a local database,
-     * filtering by search query on the title.
+     * filtering by search query on the title and optionally showing only unattempted quizzes.
      * Emits the current slice of quizzes after a loading delay of 500ms.
      */
-    fun getQuizzesPage(query: String, limit: Int): Flow<List<Quiz>> = flow {
+    fun getQuizzesPage(query: String, onlyShowUnattempted: Boolean, limit: Int): Flow<List<Quiz>> = flow {
         // Simulate local DB load/rendering delay
         delay(500)
-        val filtered = if (query.isBlank()) {
+        var filtered = if (query.isBlank()) {
             dummyQuizzes
         } else {
             dummyQuizzes.filter { it.title.contains(query, ignoreCase = true) }
+        }
+        if (onlyShowUnattempted) {
+            filtered = filtered.filter { it.latestScore == null }
         }
         emit(filtered.take(limit))
     }
