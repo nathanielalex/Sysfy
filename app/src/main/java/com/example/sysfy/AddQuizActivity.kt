@@ -4,14 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.sysfy.ui.add.AddQuizScreen
 import com.example.sysfy.ui.theme.SysfyTheme
 
 class AddQuizActivity : ComponentActivity() {
@@ -20,23 +15,10 @@ class AddQuizActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SysfyTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.background
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Add Quiz Activity Placeholder",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                }
+                AddQuizScreen(
+                    onBackClick = { finish() },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }
