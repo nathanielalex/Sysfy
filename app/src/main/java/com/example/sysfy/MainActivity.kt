@@ -4,44 +4,42 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.example.sysfy.data.repository.QuizRepository
+import com.example.sysfy.ui.home.HomeScreen
+import com.example.sysfy.ui.home.HomeViewModel
 import com.example.sysfy.ui.theme.SysfyTheme
 
+
 class MainActivity : ComponentActivity() {
+    private val repository = QuizRepository()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            SysfyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+
+        val viewModelFactory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
+                    @Suppress("UNCHECKED_CAST")
+                    return HomeViewModel(repository) as T
                 }
+                throw IllegalArgumentException("Unknown ViewModel class")
             }
         }
-    }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+        val viewModel = ViewModelProvider(this, viewModelFactory)[HomeViewModel::class.java]
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SysfyTheme {
-        Greeting("Android")
+        setContent {
+            SysfyTheme {
+                HomeScreen(
+                    viewModel = viewModel,
+                    onQuizClick = { quizId ->
+                        // Future implementation: Navigate to quiz taking screen
+                    }
+                )
+            }
+        }
     }
 }
