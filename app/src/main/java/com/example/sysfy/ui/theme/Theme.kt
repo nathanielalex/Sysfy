@@ -10,27 +10,59 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = PrimaryBlueDark,
+    onPrimary = PrimaryBlue,
+    primaryContainer = PrimaryBlue.copy(alpha = 0.3f),
+    onPrimaryContainer = PrimaryBlueDark,
+    
+    tertiary = SuccessTealDark,
+    onTertiary = Color.Black,
+    tertiaryContainer = SuccessTeal.copy(alpha = 0.3f),
+    onTertiaryContainer = SuccessTealDark,
+    
+    error = FeedbackOrangeDark,
+    onError = Color.Black,
+    errorContainer = FeedbackOrange.copy(alpha = 0.3f),
+    onErrorContainer = FeedbackOrangeDark,
+    
+    background = BackgroundDark,
+    onBackground = TextPrimaryDark,
+    surface = SurfaceDark,
+    onSurface = TextPrimaryDark,
+    surfaceVariant = Color(0xFF2C2C2C),
+    onSurfaceVariant = TextSecondaryDark,
+    
+    outline = OutlineDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = PrimaryBlue,
     onPrimary = Color.White,
-    onSecondary = Color.White,
+    primaryContainer = PrimaryBlue.copy(alpha = 0.1f),
+    onPrimaryContainer = PrimaryBlue,
+    
+    // Mapping Success to Tertiary for standard M3 compliance
+    tertiary = SuccessTeal,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiaryContainer = SuccessTealLight,
+    onTertiaryContainer = SuccessTeal,
+    
+    error = FeedbackOrange,
+    onError = Color.White,
+    errorContainer = FeedbackOrangeLight,
+    onErrorContainer = FeedbackOrange,
+    
+    background = BackgroundLight,
+    onBackground = TextPrimaryLight,
+    surface = SurfaceLight,
+    onSurface = TextPrimaryLight,
+    surfaceVariant = Color(0xFFF3F4F6),
+    onSurfaceVariant = TextSecondaryLight,
+    
+    outline = OutlineLight
 )
 
 @Composable
@@ -52,7 +84,8 @@ fun SysfyTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = AppTypography,
+        shapes = AppShapes,
         content = content
     )
 }
