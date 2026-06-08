@@ -5,10 +5,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.example.sysfy.R
+import androidx.compose.ui.text.font.Font
 
-// Assuming a custom font family setup (e.g., Montserrat or Inter)
-// val AppFontFamily = FontFamily(Font(R.font.montserrat_regular), ...)
-val AppFontFamily = FontFamily.Default // Fallback
+val AppFontFamily = FontFamily(
+    Font(R.font.comfortaa_regular, FontWeight.Normal),
+    Font(R.font.comfortaa_semibold, FontWeight.SemiBold),
+    Font(R.font.comfortaa_bold, FontWeight.Bold)
+)
 
 val AppTypography = Typography(
     // Used for major screen titles (e.g., "Round 1")
