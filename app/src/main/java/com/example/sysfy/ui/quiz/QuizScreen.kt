@@ -110,15 +110,15 @@ fun ActiveQuizScreen(
                 val backgroundColor = when {
                     !uiState.hasSubmitted && isSelected -> MaterialTheme.colorScheme.primaryContainer
                     !uiState.hasSubmitted -> MaterialTheme.colorScheme.surface
-                    uiState.hasSubmitted && isCorrectAnswer -> Color(0xFFE8F5E9) // Light Green
-                    uiState.hasSubmitted && isSelected && !isCorrectAnswer -> Color(0xFFFFEBEE) // Light Red
+                    uiState.hasSubmitted && isCorrectAnswer -> MaterialTheme.colorScheme.tertiaryContainer
+                    uiState.hasSubmitted && isSelected && !isCorrectAnswer -> MaterialTheme.colorScheme.errorContainer
                     else -> MaterialTheme.colorScheme.surface
                 }
 
                 val borderColor = when {
                     !uiState.hasSubmitted && isSelected -> MaterialTheme.colorScheme.primary
-                    uiState.hasSubmitted && isCorrectAnswer -> Color(0xFF4CAF50)
-                    uiState.hasSubmitted && isSelected && !isCorrectAnswer -> Color(0xFFF44336)
+                    uiState.hasSubmitted && isCorrectAnswer -> MaterialTheme.colorScheme.tertiary
+                    uiState.hasSubmitted && isSelected && !isCorrectAnswer -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.outline
                 }
 
@@ -154,9 +154,9 @@ fun ActiveQuizScreen(
 
                         if (uiState.hasSubmitted) {
                             if (isCorrectAnswer) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = Color(0xFF4CAF50))
+                                Icon(Icons.Default.CheckCircle, contentDescription = "Correct", tint = MaterialTheme.colorScheme.tertiary)
                             } else if (isSelected) {
-                                Icon(Icons.Default.Close, contentDescription = "Incorrect", tint = Color(0xFFF44336))
+                                Icon(Icons.Default.Close, contentDescription = "Incorrect", tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -168,7 +168,7 @@ fun ActiveQuizScreen(
                 val isCorrect = uiState.selectedOptionIndex == currentQuestion.correctAnswerIndex
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isCorrect) Color(0xFFE8F5E9) else Color(0xFFFFEBEE)
+                        containerColor = if (isCorrect) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -176,7 +176,7 @@ fun ActiveQuizScreen(
                         Text(
                             text = if (isCorrect) "Correct!" else "Incorrect",
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (isCorrect) Color(0xFF2E7D32) else Color(0xFFC62828),
+                            color = if (isCorrect) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(8.dp))
