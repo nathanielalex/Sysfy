@@ -27,6 +27,11 @@
             android:name=".AddQuizActivity"
             android:exported="false"
             android:theme="@style/Theme.Sysfy" />
+            
+        <activity
+            android:name=".QuizActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Sysfy" />
     </application>
 
 </manifest>

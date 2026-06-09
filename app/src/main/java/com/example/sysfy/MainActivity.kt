@@ -37,7 +37,8 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(
                     viewModel = viewModel,
                     onQuizClick = { quizId ->
-                        // Future implementation: Navigate to quiz taking screen
+                        val intent = Intent(this, QuizActivity::class.java)
+                        startActivity(intent)
                     },
                     onAddQuizClick = {
                         val intent = Intent(this, AddQuizActivity::class.java)
