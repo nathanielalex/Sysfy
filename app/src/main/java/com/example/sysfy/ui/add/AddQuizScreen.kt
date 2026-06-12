@@ -242,21 +242,71 @@ fun AddQuizScreen(
                             coroutineScope.launch {
                                 val topic = uiState.title.ifBlank { "General Knowledge" }
                                 val prompt = """
-                                    Please generate a quiz in JSON format containing 10 multiple-choice questions on the topic: $topic.
-                                    Ensure the response is a raw JSON array of objects without any markdown formatting or surrounding code block symbols.
-                                    Each object must have the following structure:
-                                    {
-                                      "question": "The question text",
-                                      "options": [
-                                        "Option 1",
-                                        "Option 2",
-                                        "Option 3",
-                                        "Option 4"
-                                      ],
-                                      "correctAnswerIndex": 0,
-                                      "explanation": "Brief explanation of why this answer is correct."
-                                    }
-                                """.trimIndent()
+You are a Senior Software Engineer and System Design Interviewer.
+
+Create a multiple-choice quiz for a **fresh graduate Computer Science major** preparing for a **Junior Software Engineer system design interview**.
+
+### Topic
+
+$topic
+
+### Requirements
+
+1. Generate **10–15 multiple-choice questions**.
+    
+2. Each question must have exactly **4 options (A, B, C, D)**.
+    
+3. Only **one answer should be correct**.
+    
+4. Questions should test **understanding, reasoning, and practical knowledge**, not simple memorization.
+        
+5. Assume the candidate:
+    
+    - Has completed a CS degree.
+        
+    - Has basic software engineering knowledge.
+        
+    - Has little or no production experience.
+        
+6. Focus on concepts commonly discussed in **junior-level system design interviews**.
+    
+7. Avoid trick questions and ambiguous wording.
+    
+8. Cover a variety of subtopics within the given topic.
+    
+9. Include realistic engineering scenarios when appropriate.
+
+### Output Format
+
+Generate the quiz in JSON format. Each object must have the following structure:
+{
+  "question": "The question text",
+  "options": [
+    "Option 1",
+    "Option 2",
+    "Option 3",
+    "Option 4"
+  ],
+  "correctAnswerIndex": 0,
+  "explanation": "Brief explanation of why this answer is correct."
+}
+
+### Quality Guidelines
+
+- Questions should reflect real interview expectations.
+    
+- Use precise technical terminology.
+    
+- Ensure the correct answer is objectively correct.
+    
+- Explanations should teach the concept.
+    
+- Avoid questions that require memorizing obscure specifications or RFC details.
+    
+- Prefer concepts that help candidates design and reason about systems.
+
+Generate the quiz now for the topic: $topic
+""".trimIndent()
                                 val clipData = ClipData.newPlainText("AI Prompt", prompt)
                                 clipboard.setClipEntry(ClipEntry(clipData))
                                 snackbarHostState.showSnackbar("AI prompt template copied!")
