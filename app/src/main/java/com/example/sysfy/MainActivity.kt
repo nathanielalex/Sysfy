@@ -14,11 +14,12 @@ import com.example.sysfy.ui.theme.SysfyTheme
 
 
 class MainActivity : ComponentActivity() {
-    private val repository = QuizRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val repository = (application as SysfyApplication).repository
 
         val viewModelFactory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -37,7 +38,9 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(
                     viewModel = viewModel,
                     onQuizClick = { quizId ->
-                        val intent = Intent(this, QuizActivity::class.java)
+                        val intent = Intent(this, QuizActivity::class.java).apply {
+                            putExtra("QUIZ_ID", quizId)
+                        }
                         startActivity(intent)
                     },
                     onAddQuizClick = {
