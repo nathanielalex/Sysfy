@@ -256,4 +256,18 @@ class QuizRepository(private val quizDao: QuizDao) {
             quizDao.insertQuestions(questionsToInsert)
         }
     }
+
+    /**
+     * Creates a new quiz with its associated questions inside SQLite.
+     */
+    suspend fun createQuizWithQuestions(title: String, description: String, questions: List<QuizQuestionEntity>) {
+        val quizEntity = QuizEntity(
+            title = title,
+            description = description,
+            questionsCount = questions.size,
+            latestScore = null,
+            latestTotalQuestions = null
+        )
+        quizDao.insertQuizWithQuestions(quizEntity, questions)
+    }
 }

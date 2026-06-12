@@ -1,6 +1,8 @@
 package com.example.sysfy.ui.add
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,10 +13,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import android.content.ClipData
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
@@ -24,16 +24,27 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddQuizScreen(
+    viewModel: AddQuizViewModel,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var description by rememberSaveable { mutableStateOf("") }
-    var jsonContent by rememberSaveable { mutableStateOf("") }
-    var validationResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
-
+    val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    // Navigate back on success
+    LaunchedEffect(uiState.isSuccess) {
+        if (uiState.isSuccess) {
+            onBackClick()
+        }
+    }
+
+    // Display error message
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { error ->
+            snackbarHostState.showSnackbar(error)
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -108,8 +119,8 @@ fun AddQuizScreen(
                 )
 
                 OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
+                    value = uiState.title,
+                    onValueChange = { viewModel.onTitleChanged(it) },
                     label = { Text("Quiz Title") },
                     placeholder = { Text("e.g. Jetpack Compose Essentials") },
                     singleLine = true,
@@ -129,8 +140,8 @@ fun AddQuizScreen(
                 )
 
                 OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
+                    value = uiState.description,
+                    onValueChange = { viewModel.onDescriptionChanged(it) },
                     label = { Text("Quiz Description (Optional)") },
                     placeholder = { Text("Provide details about the topics covered in this quiz...") },
                     minLines = 3,
@@ -167,14 +178,11 @@ fun AddQuizScreen(
                 )
 
                 OutlinedTextField(
-                    value = jsonContent,
-                    onValueChange = {
-                        jsonContent = it
-                        validationResult = null // Reset validation result on content change
-                    },
+                    value = uiState.jsonContent,
+                    onValueChange = { viewModel.onJsonContentChanged(it) },
                     placeholder = {
                         Text(
-                            text = "[\n  {\n    \"question\": \"What is Jetpack Compose?\",\n    \"options\": [\n      \"A modern declarative UI toolkit\",\n      \"An XML-based layout system\",\n      \"A database library\"\n    ],\n    \"correctAnswerIndex\": 0\n  }\n]",
+                            text = "[\n  {\n    \"question\": \"What is Jetpack Compose?\",\n    \"options\": [\n      \"A modern declarative UI toolkit\",\n      \"An XML-based layout system\",\n      \"A database library\"\n    ],\n    \"correctAnswerIndex\": 0,\n    \"explanation\": \"Jetpack Compose is Android's modern UI toolkit.\"\n  }\n]",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -232,7 +240,24 @@ fun AddQuizScreen(
                     OutlinedButton(
                         onClick = {
                             coroutineScope.launch {
-                                val clipData = ClipData.newPlainText("AI Prompt", "DUMMY_AI_PROMPT")
+                                val topic = uiState.title.ifBlank { "General Knowledge" }
+                                val prompt = """
+                                    Please generate a quiz in JSON format containing 10 multiple-choice questions on the topic: $topic.
+                                    Ensure the response is a raw JSON array of objects without any markdown formatting or surrounding code block symbols.
+                                    Each object must have the following structure:
+                                    {
+                                      "question": "The question text",
+                                      "options": [
+                                        "Option 1",
+                                        "Option 2",
+                                        "Option 3",
+                                        "Option 4"
+                                      ],
+                                      "correctAnswerIndex": 0,
+                                      "explanation": "Brief explanation of why this answer is correct."
+                                    }
+                                """.trimIndent()
+                                val clipData = ClipData.newPlainText("AI Prompt", prompt)
                                 clipboard.setClipEntry(ClipEntry(clipData))
                                 snackbarHostState.showSnackbar("AI prompt template copied!")
                             }
@@ -256,7 +281,7 @@ fun AddQuizScreen(
             )
 
             // Validation Result Banner
-            validationResult?.let { isValid ->
+            uiState.validationResult?.let { isValid ->
                 val containerColor = if (isValid) {
                     MaterialTheme.colorScheme.tertiaryContainer
                 } else {
@@ -301,7 +326,7 @@ fun AddQuizScreen(
                             text = if (isValid) {
                                 "Quiz JSON format looks correct."
                             } else {
-                                "Invalid JSON format. Please check the JSON syntax and try again."
+                                "Invalid JSON format or missing required fields. Please check syntax."
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                             color = contentColor
@@ -317,7 +342,7 @@ fun AddQuizScreen(
             ) {
                 OutlinedButton(
                     onClick = {
-                        validationResult = isValidJson(jsonContent)
+                        viewModel.validateJson()
                     },
                     shape = MaterialTheme.shapes.large,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
@@ -335,7 +360,10 @@ fun AddQuizScreen(
                 }
 
                 Button(
-                    onClick = { /* No-op for now as validation & persistence are out of scope */ },
+                    onClick = {
+                        viewModel.createQuiz()
+                    },
+                    enabled = !uiState.isLoading,
                     shape = MaterialTheme.shapes.large,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -345,33 +373,25 @@ fun AddQuizScreen(
                         .fillMaxWidth()
                         .height(56.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Create Quiz",
-                        style = MaterialTheme.typography.labelLarge
-                    )
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Create Quiz",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-private fun isValidJson(json: String): Boolean {
-    if (json.isBlank()) return false
-    return try {
-        val trimmed = json.trim()
-        if (trimmed.startsWith("[")) {
-            org.json.JSONArray(trimmed)
-        } else {
-            org.json.JSONObject(trimmed)
-        }
-        true
-    } catch (e: Exception) {
-        false
     }
 }

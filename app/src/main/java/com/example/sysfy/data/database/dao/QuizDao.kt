@@ -36,4 +36,11 @@ interface QuizDao {
 
     @Query("SELECT COUNT(*) FROM quizzes")
     suspend fun getQuizzesCount(): Int
+
+    @Transaction
+    suspend fun insertQuizWithQuestions(quiz: QuizEntity, questions: List<QuizQuestionEntity>) {
+        val quizId = insertQuiz(quiz)
+        val questionsWithQuizId = questions.map { it.copy(quizId = quizId) }
+        insertQuestions(questionsWithQuizId)
+    }
 }
