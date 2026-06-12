@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,6 +40,8 @@ fun HomeScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val hasReachedEnd by viewModel.hasReachedEnd.collectAsState()
 
+    var quizToDelete by remember { mutableStateOf<Quiz?>(null) }
+
     val listState = rememberLazyListState()
 
     // Pagination trigger: detect if user scrolled near the bottom (within 2 items of the end)
@@ -53,6 +56,47 @@ fun HomeScreen(
         if (shouldLoadMore.value && !isLoading && !hasReachedEnd) {
             viewModel.loadMore()
         }
+    }
+
+    if (quizToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { quizToDelete = null },
+            title = {
+                Text(
+                    text = "Delete Quiz",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to delete \"${quizToDelete?.title}\"? This will permanently delete the quiz and its progress history. This action cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        quizToDelete?.let { viewModel.deleteQuiz(it.id) }
+                        quizToDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { quizToDelete = null }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -227,7 +271,8 @@ fun HomeScreen(
                 ) { quiz ->
                     QuizItemCard(
                         quiz = quiz,
-                        onClick = { onQuizClick(quiz.id) }
+                        onClick = { onQuizClick(quiz.id) },
+                        onDeleteClick = { quizToDelete = quiz }
                     )
                 }
             }
@@ -355,6 +400,7 @@ fun StatCard(
 fun QuizItemCard(
     quiz: Quiz,
     onClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -468,13 +514,32 @@ fun QuizItemCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Action arrow icon
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = "Start Quiz",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
+            // Actions Row
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                // Delete button
+                IconButton(
+                    onClick = onDeleteClick,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Quiz",
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                // Play / Action arrow icon
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Start Quiz",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
     }
 }

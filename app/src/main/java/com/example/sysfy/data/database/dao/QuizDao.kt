@@ -37,6 +37,9 @@ interface QuizDao {
     @Query("SELECT COUNT(*) FROM quizzes")
     suspend fun getQuizzesCount(): Int
 
+    @Query("DELETE FROM quizzes WHERE id = :quizId")
+    suspend fun deleteQuizById(quizId: Long)
+
     @Transaction
     suspend fun insertQuizWithQuestions(quiz: QuizEntity, questions: List<QuizQuestionEntity>) {
         val quizId = insertQuiz(quiz)

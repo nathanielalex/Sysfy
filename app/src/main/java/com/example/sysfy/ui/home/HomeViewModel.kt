@@ -91,4 +91,13 @@ class HomeViewModel(private val repository: QuizRepository) : ViewModel() {
             _currentLimit.value = nextLimit
         }
     }
+
+    /**
+     * Deletes a quiz from the database by its ID.
+     */
+    fun deleteQuiz(quizId: Long) {
+        viewModelScope.launch {
+            repository.deleteQuiz(quizId)
+        }
+    }
 }

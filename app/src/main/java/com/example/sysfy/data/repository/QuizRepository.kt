@@ -270,4 +270,11 @@ class QuizRepository(private val quizDao: QuizDao) {
         )
         quizDao.insertQuizWithQuestions(quizEntity, questions)
     }
+
+    /**
+     * Deletes a quiz and all its associated questions (via foreign key cascade) by its ID.
+     */
+    suspend fun deleteQuiz(quizId: Long) {
+        quizDao.deleteQuizById(quizId)
+    }
 }
