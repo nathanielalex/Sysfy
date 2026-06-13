@@ -1,4 +1,6 @@
-# Sysfy
+<div align="center">
+    <img src="Sysfy.png" alt="Home Screen" width="200">
+</div>
 
 Sysfy is an Android app I originally built for myself to practice system design questions anytime, anywhere.
 
