@@ -41,6 +41,15 @@ val AppTypography = Typography(
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp
     ),
+
+    titleSmall = TextStyle(
+        fontFamily = AppFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    ),
+
     
     // Used for Answer Options (Cards)
     bodyLarge = TextStyle(

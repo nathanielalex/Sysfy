@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Delete
@@ -531,14 +530,6 @@ fun QuizItemCard(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-
-                // Play / Action arrow icon
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = "Start Quiz",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
             }
         }
     }

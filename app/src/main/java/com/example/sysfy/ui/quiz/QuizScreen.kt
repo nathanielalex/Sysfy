@@ -196,7 +196,9 @@ fun ActiveQuizScreen(
                 Button(
                     onClick = onSubmit,
                     enabled = uiState.selectedOptionIndex != null,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
                 ) {
                     Text("Submit Answer")
                 }
@@ -204,7 +206,9 @@ fun ActiveQuizScreen(
                 val isLastQuestion = uiState.currentQuestionIndex == totalQuestions - 1
                 Button(
                     onClick = onNext,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
                 ) {
                     Text(if (isLastQuestion) "Finish Quiz" else "Next Question")
                 }
